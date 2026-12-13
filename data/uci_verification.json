@@ -1,0 +1,52 @@
+{
+  "candidates": {
+    ".old.arff": [
+      2456,
+      31
+    ],
+    "Training Dataset.arff": [
+      11055,
+      31
+    ]
+  },
+  "source": "Training Dataset.arff",
+  "uci_shape": [
+    11055,
+    31
+  ],
+  "csv_shape": [
+    11055,
+    31
+  ],
+  "checks": {
+    "rows (expected 11055)": {
+      "pass": true,
+      "detail": "uci=11055 csv=11055"
+    },
+    "columns (30 features + label)": {
+      "pass": true,
+      "detail": "uci=31 csv=31"
+    },
+    "label values are {-1, 1}": {
+      "pass": true,
+      "detail": "uci=[-1, 1] csv=[-1, 1]"
+    },
+    "label counts": {
+      "pass": true,
+      "detail": "uci={1: 6157, -1: 4898} csv={1: 6157, -1: 4898}"
+    },
+    "feature value sets per column": {
+      "pass": true,
+      "detail": ""
+    },
+    "every cell equal, same row order": {
+      "pass": true,
+      "detail": ""
+    }
+  },
+  "column_names_equal_to_arff_header": null,
+  "duplicate_rows_full": 5206,
+  "unique_feature_vectors": 5785,
+  "contradictory_label_vectors": 357,
+  "identical": true
+}

@@ -1,0 +1,750 @@
+{
+ "args": {
+  "role": "local",
+  "host": "127.0.0.1",
+  "port": 5000,
+  "id": 0,
+  "dist": "noniid",
+  "rate": 0.0,
+  "failure": "independent",
+  "method": "stale",
+  "seed": 0,
+  "deadline": 2.0,
+  "min_round_seconds": 1.5,
+  "log": "deploy_crash_log.json",
+  "crash_client": 2,
+  "crash_round": 8,
+  "restart_round": 14
+ },
+ "total_seconds": 45.30464792251587,
+ "events": [
+  {
+   "t": 0.357,
+   "round": 0,
+   "event": "connected",
+   "client": 3
+  },
+  {
+   "t": 0.358,
+   "round": 0,
+   "event": "connected",
+   "client": 2
+  },
+  {
+   "t": 0.358,
+   "round": 0,
+   "event": "connected",
+   "client": 0
+  },
+  {
+   "t": 0.374,
+   "round": 0,
+   "event": "connected",
+   "client": 4
+  },
+  {
+   "t": 0.385,
+   "round": 0,
+   "event": "connected",
+   "client": 1
+  },
+  {
+   "t": 11.027,
+   "round": 8,
+   "event": "disconnected",
+   "client": 2
+  },
+  {
+   "t": 20.385,
+   "round": 14,
+   "event": "connected",
+   "client": 2
+  }
+ ],
+ "rounds": [
+  {
+   "round": 1,
+   "received": 5,
+   "bytes_down": 39200,
+   "bytes_up": 40410,
+   "received_ids": [
+    0,
+    1,
+    2,
+    3,
+    4
+   ],
+   "connected": [
+    0,
+    1,
+    2,
+    3,
+    4
+   ],
+   "seconds": 1.5524959564208984,
+   "val_f1": 0.8303198887343534,
+   "test_f1": 0.8221453287197231
+  },
+  {
+   "round": 2,
+   "received": 5,
+   "bytes_down": 39200,
+   "bytes_up": 40410,
+   "received_ids": [
+    0,
+    1,
+    2,
+    3,
+    4
+   ],
+   "connected": [
+    0,
+    1,
+    2,
+    3,
+    4
+   ],
+   "seconds": 1.508798360824585,
+   "val_f1": 0.8793456032719836,
+   "test_f1": 0.8743169398907104
+  },
+  {
+   "round": 3,
+   "received": 5,
+   "bytes_down": 39200,
+   "bytes_up": 40410,
+   "received_ids": [
+    0,
+    1,
+    2,
+    3,
+    4
+   ],
+   "connected": [
+    0,
+    1,
+    2,
+    3,
+    4
+   ],
+   "seconds": 1.5055749416351318,
+   "val_f1": 0.8951336531871145,
+   "test_f1": 0.8923920493488691
+  },
+  {
+   "round": 4,
+   "received": 5,
+   "bytes_down": 39200,
+   "bytes_up": 40410,
+   "received_ids": [
+    0,
+    1,
+    2,
+    3,
+    4
+   ],
+   "connected": [
+    0,
+    1,
+    2,
+    3,
+    4
+   ],
+   "seconds": 1.503833293914795,
+   "val_f1": 0.9008885850991113,
+   "test_f1": 0.9036226930963773
+  },
+  {
+   "round": 5,
+   "received": 5,
+   "bytes_down": 39200,
+   "bytes_up": 40410,
+   "received_ids": [
+    0,
+    1,
+    2,
+    3,
+    4
+   ],
+   "connected": [
+    0,
+    1,
+    2,
+    3,
+    4
+   ],
+   "seconds": 1.5062730312347412,
+   "val_f1": 0.9134287661895023,
+   "test_f1": 0.9105802047781569
+  },
+  {
+   "round": 6,
+   "received": 5,
+   "bytes_down": 39200,
+   "bytes_up": 40410,
+   "received_ids": [
+    0,
+    1,
+    2,
+    3,
+    4
+   ],
+   "connected": [
+    0,
+    1,
+    2,
+    3,
+    4
+   ],
+   "seconds": 1.5043561458587646,
+   "val_f1": 0.9144021739130435,
+   "test_f1": 0.9092140921409214
+  },
+  {
+   "round": 7,
+   "received": 5,
+   "bytes_down": 39200,
+   "bytes_up": 40410,
+   "received_ids": [
+    0,
+    1,
+    2,
+    3,
+    4
+   ],
+   "connected": [
+    0,
+    1,
+    2,
+    3,
+    4
+   ],
+   "seconds": 1.501889705657959,
+   "val_f1": 0.9204389574759946,
+   "test_f1": 0.912474155754652
+  },
+  {
+   "round": 8,
+   "received": 4,
+   "bytes_down": 39200,
+   "bytes_up": 32328,
+   "received_ids": [
+    0,
+    1,
+    3,
+    4
+   ],
+   "connected": [
+    0,
+    1,
+    3,
+    4
+   ],
+   "seconds": 1.504106044769287,
+   "val_f1": 0.918144611186903,
+   "test_f1": 0.9141689373297002
+  },
+  {
+   "round": 9,
+   "received": 4,
+   "bytes_down": 31360,
+   "bytes_up": 32328,
+   "received_ids": [
+    0,
+    1,
+    3,
+    4
+   ],
+   "connected": [
+    0,
+    1,
+    3,
+    4
+   ],
+   "seconds": 1.5062501430511475,
+   "val_f1": 0.9200273410799726,
+   "test_f1": 0.9128345916266302
+  },
+  {
+   "round": 10,
+   "received": 4,
+   "bytes_down": 31360,
+   "bytes_up": 32328,
+   "received_ids": [
+    0,
+    1,
+    3,
+    4
+   ],
+   "connected": [
+    0,
+    1,
+    3,
+    4
+   ],
+   "seconds": 1.5060958862304688,
+   "val_f1": 0.9220246238030096,
+   "test_f1": 0.9162087912087911
+  },
+  {
+   "round": 11,
+   "received": 4,
+   "bytes_down": 31360,
+   "bytes_up": 32328,
+   "received_ids": [
+    0,
+    1,
+    3,
+    4
+   ],
+   "connected": [
+    0,
+    1,
+    3,
+    4
+   ],
+   "seconds": 1.5061168670654297,
+   "val_f1": 0.9223367697594501,
+   "test_f1": 0.9137336093857832
+  },
+  {
+   "round": 12,
+   "received": 4,
+   "bytes_down": 31360,
+   "bytes_up": 32328,
+   "received_ids": [
+    0,
+    1,
+    3,
+    4
+   ],
+   "connected": [
+    0,
+    1,
+    3,
+    4
+   ],
+   "seconds": 1.5061519145965576,
+   "val_f1": 0.9239204934886909,
+   "test_f1": 0.9186602870813396
+  },
+  {
+   "round": 13,
+   "received": 4,
+   "bytes_down": 31360,
+   "bytes_up": 32328,
+   "received_ids": [
+    0,
+    1,
+    3,
+    4
+   ],
+   "connected": [
+    0,
+    1,
+    3,
+    4
+   ],
+   "seconds": 1.5007548332214355,
+   "val_f1": 0.9244505494505494,
+   "test_f1": 0.9203296703296704
+  },
+  {
+   "round": 14,
+   "received": 4,
+   "bytes_down": 31360,
+   "bytes_up": 32328,
+   "received_ids": [
+    0,
+    1,
+    3,
+    4
+   ],
+   "connected": [
+    0,
+    1,
+    2,
+    3,
+    4
+   ],
+   "seconds": 1.5071330070495605,
+   "val_f1": 0.9246575342465754,
+   "test_f1": 0.9213943950786055
+  },
+  {
+   "round": 15,
+   "received": 5,
+   "bytes_down": 39200,
+   "bytes_up": 40410,
+   "received_ids": [
+    0,
+    1,
+    2,
+    3,
+    4
+   ],
+   "connected": [
+    0,
+    1,
+    2,
+    3,
+    4
+   ],
+   "seconds": 1.5061700344085693,
+   "val_f1": 0.9247606019151845,
+   "test_f1": 0.9202453987730062
+  },
+  {
+   "round": 16,
+   "received": 5,
+   "bytes_down": 39200,
+   "bytes_up": 40410,
+   "received_ids": [
+    0,
+    1,
+    2,
+    3,
+    4
+   ],
+   "connected": [
+    0,
+    1,
+    2,
+    3,
+    4
+   ],
+   "seconds": 1.559934139251709,
+   "val_f1": 0.9250859106529209,
+   "test_f1": 0.9215955983493811
+  },
+  {
+   "round": 17,
+   "received": 5,
+   "bytes_down": 39200,
+   "bytes_up": 40410,
+   "received_ids": [
+    0,
+    1,
+    2,
+    3,
+    4
+   ],
+   "connected": [
+    0,
+    1,
+    2,
+    3,
+    4
+   ],
+   "seconds": 1.5076980590820312,
+   "val_f1": 0.9275956284153005,
+   "test_f1": 0.9221311475409837
+  },
+  {
+   "round": 18,
+   "received": 5,
+   "bytes_down": 39200,
+   "bytes_up": 40410,
+   "received_ids": [
+    0,
+    1,
+    2,
+    3,
+    4
+   ],
+   "connected": [
+    0,
+    1,
+    2,
+    3,
+    4
+   ],
+   "seconds": 1.5054380893707275,
+   "val_f1": 0.9305841924398625,
+   "test_f1": 0.9260273972602739
+  },
+  {
+   "round": 19,
+   "received": 5,
+   "bytes_down": 39200,
+   "bytes_up": 40410,
+   "received_ids": [
+    0,
+    1,
+    2,
+    3,
+    4
+   ],
+   "connected": [
+    0,
+    1,
+    2,
+    3,
+    4
+   ],
+   "seconds": 1.5045130252838135,
+   "val_f1": 0.9306794783802332,
+   "test_f1": 0.9266620973269362
+  },
+  {
+   "round": 20,
+   "received": 5,
+   "bytes_down": 39200,
+   "bytes_up": 40410,
+   "received_ids": [
+    0,
+    1,
+    2,
+    3,
+    4
+   ],
+   "connected": [
+    0,
+    1,
+    2,
+    3,
+    4
+   ],
+   "seconds": 1.5064051151275635,
+   "val_f1": 0.9320521619766644,
+   "test_f1": 0.9252912954078135
+  },
+  {
+   "round": 21,
+   "received": 5,
+   "bytes_down": 39200,
+   "bytes_up": 40410,
+   "received_ids": [
+    0,
+    1,
+    2,
+    3,
+    4
+   ],
+   "connected": [
+    0,
+    1,
+    2,
+    3,
+    4
+   ],
+   "seconds": 1.5060226917266846,
+   "val_f1": 0.9295003422313484,
+   "test_f1": 0.9270620313565099
+  },
+  {
+   "round": 22,
+   "received": 5,
+   "bytes_down": 39200,
+   "bytes_up": 40410,
+   "received_ids": [
+    0,
+    1,
+    2,
+    3,
+    4
+   ],
+   "connected": [
+    0,
+    1,
+    2,
+    3,
+    4
+   ],
+   "seconds": 1.5072021484375,
+   "val_f1": 0.9307745030843043,
+   "test_f1": 0.9274965800273598
+  },
+  {
+   "round": 23,
+   "received": 5,
+   "bytes_down": 39200,
+   "bytes_up": 40410,
+   "received_ids": [
+    0,
+    1,
+    2,
+    3,
+    4
+   ],
+   "connected": [
+    0,
+    1,
+    2,
+    3,
+    4
+   ],
+   "seconds": 1.5012390613555908,
+   "val_f1": 0.9322381930184804,
+   "test_f1": 0.9289617486338798
+  },
+  {
+   "round": 24,
+   "received": 5,
+   "bytes_down": 39200,
+   "bytes_up": 40410,
+   "received_ids": [
+    0,
+    1,
+    2,
+    3,
+    4
+   ],
+   "connected": [
+    0,
+    1,
+    2,
+    3,
+    4
+   ],
+   "seconds": 1.508476972579956,
+   "val_f1": 0.9336978810663021,
+   "test_f1": 0.9283276450511946
+  },
+  {
+   "round": 25,
+   "received": 5,
+   "bytes_down": 39200,
+   "bytes_up": 40410,
+   "received_ids": [
+    0,
+    1,
+    2,
+    3,
+    4
+   ],
+   "connected": [
+    0,
+    1,
+    2,
+    3,
+    4
+   ],
+   "seconds": 1.5047352313995361,
+   "val_f1": 0.936431989063568,
+   "test_f1": 0.9296928327645051
+  },
+  {
+   "round": 26,
+   "received": 5,
+   "bytes_down": 39200,
+   "bytes_up": 40410,
+   "received_ids": [
+    0,
+    1,
+    2,
+    3,
+    4
+   ],
+   "connected": [
+    0,
+    1,
+    2,
+    3,
+    4
+   ],
+   "seconds": 1.5165140628814697,
+   "val_f1": 0.9332425068119892,
+   "test_f1": 0.9285228046289993
+  },
+  {
+   "round": 27,
+   "received": 5,
+   "bytes_down": 39200,
+   "bytes_up": 40410,
+   "received_ids": [
+    0,
+    1,
+    2,
+    3,
+    4
+   ],
+   "connected": [
+    0,
+    1,
+    2,
+    3,
+    4
+   ],
+   "seconds": 1.506134033203125,
+   "val_f1": 0.9332425068119892,
+   "test_f1": 0.9273591310251187
+  },
+  {
+   "round": 28,
+   "received": 5,
+   "bytes_down": 39200,
+   "bytes_up": 40410,
+   "received_ids": [
+    0,
+    1,
+    2,
+    3,
+    4
+   ],
+   "connected": [
+    0,
+    1,
+    2,
+    3,
+    4
+   ],
+   "seconds": 1.5180261135101318,
+   "val_f1": 0.9363449691991785,
+   "test_f1": 0.9276944065484312
+  },
+  {
+   "round": 29,
+   "received": 5,
+   "bytes_down": 39200,
+   "bytes_up": 40410,
+   "received_ids": [
+    0,
+    1,
+    2,
+    3,
+    4
+   ],
+   "connected": [
+    0,
+    1,
+    2,
+    3,
+    4
+   ],
+   "seconds": 1.5060539245605469,
+   "val_f1": 0.9371584699453552,
+   "test_f1": 0.928619986403807
+  },
+  {
+   "round": 30,
+   "received": 5,
+   "bytes_down": 39200,
+   "bytes_up": 40410,
+   "received_ids": [
+    0,
+    1,
+    2,
+    3,
+    4
+   ],
+   "connected": [
+    0,
+    1,
+    2,
+    3,
+    4
+   ],
+   "seconds": 1.5071690082550049,
+   "val_f1": 0.9316770186335404,
+   "test_f1": 0.928374655647383
+  }
+ ],
+ "env": {
+  "python": "3.14.6",
+  "os": "macOS-26.4.1-arm64-arm-64bit-Mach-O",
+  "machine": "arm64",
+  "processor": "arm",
+  "cpu_count": 8
+ }
+}

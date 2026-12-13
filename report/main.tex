@@ -1,0 +1,101 @@
+\documentclass[conference]{IEEEtran}
+\usepackage{amsmath,graphicx,cite,url,xcolor}
+\usepackage[T1]{fontenc}
+% WRITE = bagian yang harus kalian tulis sendiri. Hapus semua kotak ini sebelum submit.
+\newcommand{\WRITE}[1]{\par\smallskip\noindent\fbox{\parbox{0.95\columnwidth}{\footnotesize\color{blue}\textbf{WRITE:} #1}}\par\smallskip}
+
+\title{Fault-Tolerant Federated Learning for Phishing Website Detection: Effects of Client Dropout and Communication Cost}
+\author{\IEEEauthorblockN{Iglesias Sidharta Handojo (2802530621), Jonathan Mulyono (2802537054)}
+\IEEEauthorblockA{BINUS International, BINUS University, Jakarta, Indonesia}}
+
+\begin{document}
+\maketitle
+\begin{abstract}
+\WRITE{150--250 words, last: problem, what you built, main numbers, one limitation.}
+\end{abstract}
+\begin{IEEEkeywords}
+federated learning, client dropout, stale updates, phishing detection, fault tolerance
+\end{IEEEkeywords}
+
+\section{Introduction}
+\subsection{Background}
+\WRITE{Phishing risk; why organizations may not pool data; FedAvg \cite{mcmahan}; clients can disappear. Note the data are website features, not raw URL strings.}
+\subsection{Problem Formulation}
+\WRITE{How do missed updates, their temporal pattern (independent vs bursty) and label skew affect FedAvg, and does reusing cached updates help?}
+\subsection{Research Questions and Hypotheses}
+\begin{itemize}
+\item RQ1: How does FedAvg compare with a centralized MLP?
+\item RQ2: How do dropout rate and data distribution affect test F1 and stability?
+\item RQ3: How do they affect rounds needed to reach validation F1 of 0.92?
+\item RQ4: Does staleness-decayed update reuse improve on FedAvg under dropout?
+\end{itemize}
+\WRITE{H0/H1 for each. RQ4 is new compared with the proposal: say so.}
+\subsection{Contributions}
+\WRITE{Claim only this: (1) a multi-process TCP testbed with deadline-based aggregation and fault injection; (2) a comparison of independent and bursty outages; (3) an evaluation of a simple decayed stale-update rule. The rule is an adaptation of \cite{mifa,fedvarp,fedstale}, NOT a new algorithm.}
+
+\section{Literature Review}
+\WRITE{One paragraph per group, compare and do not just list. (a) FL basics \cite{mcmahan,kairouz}; (b) heterogeneity \cite{li_noniid,fedprox,scaffold}; (c) arbitrary participation \cite{wang22,fedau}; (d) stale-update reuse \cite{mifa,fedvarp,fedstale}; (e) FL for phishing/URLs \cite{phishbowl,fedurlbert}. End with the gap.}
+
+\section{Methodology}
+Quantitative controlled experiment.
+\subsection{Data and Preprocessing}
+UCI Phishing Websites \cite{uci,mohammad}: 11,055 rows, 30 integer features, 4,898 phishing (positive class). Stratified 70/15/15 split (seed 42); standardization uses training statistics only. Only 5,849 rows are unique, so identical rows can fall in both training and test sets. A sensitivity analysis keeps one row per unique feature vector and removes vectors with conflicting labels (5,721 rows).
+\subsection{Model and Training}
+MLP 30--32--16--1, ReLU, sigmoid output, binary cross-entropy (1,537 parameters, 6,148 bytes as float32), mini-batch SGD, batch 32, learning rate 0.05, one local epoch, 30 rounds, $K=5$ clients. The centralized baseline trains 30 epochs from the same initial weights.
+\WRITE{Justify each choice. The hyperparameters were fixed, not tuned: state this.}
+\subsection{Data Distribution and Failure Models}
+IID: random equal split. Non-IID: Dirichlet label skew with $\alpha\in\{0.5,0.1\}$. Independent failure: exactly $\mathrm{round}(pK)$ random clients are lost per round. Bursty failure: a two-state Markov chain per client with stationary offline probability $p$ and mean outage 5 rounds. $p\in\{0,0.2,0.4\}$.
+\subsection{Aggregation}
+Let $S_t$ be the clients that reply in round $t$, $\Delta_k$ the most recent update of client $k$, $\tau_k$ the round it was produced, and $n_k$ its sample count. Then
+\begin{equation}
+w_{t+1}=w_t+\frac{\sum_{k\in C_t} c_k\Delta_k}{\sum_{k\in C_t} c_k},\qquad c_k=n_k\gamma^{\,t-\tau_k}.
+\end{equation}
+For FedAvg, $C_t=S_t$. For stale reuse, $C_t$ is every client that has replied at least once, with $\gamma=0.5$. If $C_t$ is empty, $w_{t+1}=w_t$. Stale reuse adds no traffic but needs server memory for $K$ updates.
+\subsection{System Implementation and Deployment}
+One server and five client processes communicate over TCP. A message is a 4-byte length followed by an NPZ archive; only weights and sample counts are transmitted. The server waits at most 2 s per round and ignores late replies. Scheduled faults are omission failures; a killed client is detected as a disconnection and may reconnect. The grid uses an in-process simulator sharing the same training and aggregation code. For seed 0 (non-IID 0.5, 40\% bursty, stale), TCP and simulator F1 were identical in all 30 rounds. For 0\% dropout, the simulator also matched a Flower \cite{flower} implementation. Measured traffic in round 1 was 7,840 bytes per downlink message versus 6,148 bytes of raw weights.
+\WRITE{Add a block diagram, your machine's CPU/RAM/OS, library versions, the command used, and running time.}
+\subsection{Metrics and Statistical Analysis}
+Accuracy, precision, recall, F1, false-positive rate, rounds to validation F1 0.92, traffic, and instability (mean absolute round-to-round change of validation F1, rounds 11--30). Ten seeds per condition. RQ1 and RQ4: paired Wilcoxon signed-rank tests with Holm correction within each metric. RQ2 and RQ3: two-way ANOVA (dropout $\times$ distribution) per failure model.
+\WRITE{Check ANOVA assumptions. Variances clearly differ between conditions and rounds are censored: say results are approximate, or add a rank-based test.}
+
+\section{Results and Discussion}
+\input{tab_main}
+\begin{figure*}[t]\centering\includegraphics[width=\textwidth]{fig_convergence.pdf}
+\caption{Mean validation F1 per round at 40\% dropout.}\label{fig:conv}\end{figure*}
+\subsection{Analysis of Findings}
+\WRITE{Facts to interpret (Table~\ref{tab:main}, Fig.~\ref{fig:conv}); verify against results/*.csv.
+RQ1: centralized F1 0.948; FedAvg without dropout 0.925 (IID), 0.924 (0.5), 0.908 (0.1); Holm $p=0.006$.
+RQ2: IID is almost unaffected. Under alpha 0.1, mean F1 falls, to 0.762 at 40\% bursty, with large variance. ANOVA F1: dropout $p=0.206$ (independent), $p=0.048$ (bursty); interaction $p=0.253$ / $0.034$. Instability: dropout and interaction $p\le 0.01$ for both.
+RQ3: distribution matters ($p<0.01$); dropout does not ($p>0.8$).}
+\subsection{Comparison with the Baseline}
+\WRITE{RQ4: stale reuse mostly reduces instability, not F1. Only one F1 gain survives Holm (alpha 0.1, 40\% bursty, +0.074, $p=0.047$) and it does not replicate without duplicates (Table~\ref{tab:dedup}). Rounds: no significant change. See rq4\_stale\_vs\_fedavg.csv.}
+\input{tab_dedup}
+\subsection{Implications}
+\WRITE{When is plain FedAvg enough? When is the extra server memory worth it?}
+\subsection{Limitations}
+\WRITE{Five clients, one small dataset with many duplicates, hand-crafted features, fixed hyperparameters and gamma, one data split, one machine (localhost, not a real network), no security or privacy attacks, FL alone is not a privacy guarantee.}
+
+\section{Conclusion and Future Work}
+\WRITE{Answer RQ1--RQ4 in turn. Future work: gamma sweep, more clients, raw-URL data, real multi-host deployment.}
+
+\section*{AI Use Declaration}
+\WRITE{Declare honestly (code, structure, experiment design assistance) using the BINUS form.}
+
+\begin{thebibliography}{99}
+\bibitem{mcmahan} H. B. McMahan, E. Moore, D. Ramage, S. Hampson, and B. Ag\"uera y Arcas, ``Communication-efficient learning of deep networks from decentralized data,'' in \emph{Proc. AISTATS}, 2017, pp. 1273--1282.
+\bibitem{kairouz} P. Kairouz \emph{et al.}, ``Advances and open problems in federated learning,'' \emph{Found. Trends Mach. Learn.}, vol. 14, no. 1--2, pp. 1--210, 2021.
+\bibitem{li_noniid} X. Li, K. Huang, W. Yang, S. Wang, and Z. Zhang, ``On the convergence of FedAvg on non-IID data,'' in \emph{Proc. ICLR}, 2020.
+\bibitem{fedprox} T. Li, A. K. Sahu, M. Zaheer, M. Sanjabi, A. Talwalkar, and V. Smith, ``Federated optimization in heterogeneous networks,'' in \emph{Proc. MLSys}, 2020.
+\bibitem{scaffold} S. P. Karimireddy, S. Kale, M. Mohri, S. Reddi, S. Stich, and A. T. Suresh, ``SCAFFOLD: Stochastic controlled averaging for federated learning,'' in \emph{Proc. ICML}, 2020.
+\bibitem{wang22} S. Wang and M. Ji, ``A unified analysis of federated learning with arbitrary client participation,'' in \emph{Proc. NeurIPS}, 2022.
+\bibitem{fedau} S. Wang and M. Ji, ``A lightweight method for tackling unknown participation statistics in federated averaging,'' in \emph{Proc. ICLR}, 2024.
+\bibitem{mifa} X. Gu, K. Huang, J. Zhang, and L. Huang, ``Fast federated learning in the presence of arbitrary device unavailability,'' in \emph{Proc. NeurIPS}, 2021.
+\bibitem{fedvarp} D. Jhunjhunwala, P. Sharma, A. Nagarkatti, and G. Joshi, ``FedVARP: Tackling the variance due to partial client participation in federated learning,'' in \emph{Proc. UAI}, 2022.
+\bibitem{fedstale} A. Rodio and G. Neglia, ``FedStale: Leveraging stale client updates in federated learning,'' 2024, arXiv:2405.04171.
+\bibitem{phishbowl} Y. Sun, N. Chong, and H. Ochiai, ``Federated Phish Bowl: LSTM-based decentralized phishing email detection,'' 2021, arXiv:2110.06025.
+\bibitem{fedurlbert} Y. Li \emph{et al.}, ``Fed-urlBERT: Client-side lightweight federated transformers for URL threat analysis,'' 2023, arXiv:2312.03636.
+\bibitem{mohammad} R. M. Mohammad, F. Thabtah, and L. McCluskey, ``An assessment of features related to phishing websites using an automated technique,'' in \emph{Proc. ICITST}, 2012, pp. 492--497.
+\bibitem{uci} R. Mohammad and L. McCluskey, ``Phishing Websites,'' UCI Machine Learning Repository, 2012, doi: 10.24432/C51W2X.
+\bibitem{flower} D. J. Beutel \emph{et al.}, ``Flower: A friendly federated learning research framework,'' 2020, arXiv:2007.14390.
+\end{thebibliography}
+\end{document}

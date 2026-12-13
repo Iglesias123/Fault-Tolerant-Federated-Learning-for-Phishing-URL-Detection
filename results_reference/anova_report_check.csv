@@ -1,0 +1,5 @@
+failure,dv,term,report,recomputed,status
+independent,test_f1,C(dropout),0.206,0.20627271863599153,MATCH
+bursty,test_f1,C(dropout),0.048,0.048444924468983463,MATCH
+independent,test_f1,C(dropout):C(dist),0.253,0.2529641869866589,MATCH
+bursty,test_f1,C(dropout):C(dist),0.034,0.03365533845020334,MATCH

@@ -1,0 +1,77 @@
+{
+  "num_clients": 5,
+  "dropout_rates": [
+    0.0,
+    0.2,
+    0.4
+  ],
+  "distributions": [
+    "iid",
+    "noniid",
+    "noniid_severe"
+  ],
+  "failure_models": [
+    "independent",
+    "bursty"
+  ],
+  "methods": [
+    "fedavg",
+    "stale"
+  ],
+  "seeds": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+  ],
+  "num_rounds": 30,
+  "local_epochs": 1,
+  "batch_size": 32,
+  "lr": 0.05,
+  "hidden": [
+    32,
+    16
+  ],
+  "alpha": 0.5,
+  "alpha_severe": 0.1,
+  "min_client_size": 50,
+  "burst_length": 5.0,
+  "gamma": 0.5,
+  "target_f1": 0.92,
+  "target_f1_loose": 0.9,
+  "split_seed": 42,
+  "gamma_sweep": [
+    0.25,
+    0.5,
+    0.75,
+    1.0
+  ],
+  "gamma_sweep_dist": "noniid_severe",
+  "gamma_sweep_rate": 0.4,
+  "k_sweep": [
+    10,
+    20
+  ],
+  "k_sweep_dist": "noniid",
+  "k_sweep_rate": 0.4,
+  "rows": 5721,
+  "phishing_ratio": 0.5165180912427897,
+  "train_val_test": [
+    4004,
+    858,
+    859
+  ],
+  "python": "3.14.6",
+  "numpy": "2.5.5",
+  "os": "macOS-26.4.1-arm64-arm-64bit-Mach-O",
+  "machine": "arm64",
+  "processor": "arm",
+  "cpu_count": 8,
+  "blas": "accelerate unknown"
+}

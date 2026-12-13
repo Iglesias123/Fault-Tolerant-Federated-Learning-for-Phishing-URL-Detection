@@ -1,57 +1,47 @@
-# Federated phishing detection under client dropout (Flower simulation)
+# Cara menjalankan (Python 3.10+, tanpa Ray, jalan di Windows)
+    python -m venv .venv
+    .venv\Scripts\activate          (Linux/macOS: source .venv/bin/activate)
+    pip install -r requirements.txt
 
-Experiment code for: *Fault-Tolerant Federated Learning for Phishing URL Detection: Effects of Client Dropout
-and Communication Cost*. This is a **scaffold you must understand and own**: every `DECIDE` in
-`src/config.py` is a design choice you have to justify in the report.
+## A. Wajib sebelum laporan
+    python src/verify_dataset.py                 # 1. cocokkan data/phishing_websites.csv dengan UCI id 327
+                                                 #    (atau --arff "Training Dataset.arff" bila sudah diunduh manual)
+    # simpan hasil lama dulu bila ingin dibandingkan:  rename results -> results_reference
+    python src/run_experiments.py                # 2. 280 runs (~10-20 menit)
+    python src/run_experiments.py --dedup
+    python src/analysis.py --out results
+    python src/analysis.py --out results_dedup
+    python src/compare_results.py results_reference results   # F1 sama dengan hasil sandbox?
+    python src/deploy.py local --rate 0 --failure independent --min-round-seconds 1.5 \
+           --crash-client 2 --crash-round 8 --restart-round 14 --log deploy_crash_log.json   # 3. demo crash otomatis
 
-## What it does
-- Data: UCI Phishing Websites (11,055 rows, 30 features). Stratified 70/15/15 split, fixed by `split_seed`.
-  Scaling uses train statistics only (no leakage). Positive class = phishing.
-- Model: small MLP in NumPy (weights are plain arrays, the format Flower exchanges).
-- Federated: Flower simulation, 5 clients, standard FedAvg (average weighted by client dataset size).
-- Dropout: each round the server sends the model to all clients, then discards the updates of
-  `round(rate x 5)` random clients (rate 0.2 -> 1 client, 0.4 -> 2 clients) before FedAvg aggregates.
-- Non-IID: Dirichlet label skew (`alpha` in config).
-- Experiment grid: 2 distributions x 3 dropout rates x 10 seeds = 60 federated runs, plus 10 centralized runs.
-  The centralized baseline uses the same initial weights and the same number of epochs.
-- Metrics per round: validation/test accuracy, precision, recall, F1, FPR; bytes sent/received; wall-clock time.
-- Analysis: Wilcoxon (RQ1), two-way ANOVA with eta-squared (RQ2, RQ3), convergence and rounds-to-target plots.
+config.json di tiap folder hasil sekarang mencatat OS, CPU, jumlah core, versi numpy dan BLAS: pakai itu untuk
+tabel spesifikasi mesin. Waktu training (train_seconds) otomatis dari mesin yang menjalankan.
 
-## Setup
-```
-python -m venv .venv && source .venv/bin/activate        # Windows: .venv\Scripts\activate
-pip install -r requirements.txt
-```
-Tested with Python 3.12 and flwr 1.46.0. Flower's API changes between versions; if you use another
-version and `fl_apps.py` fails, check the Flower docs for the ServerApp/ClientApp API of that version.
+Soal "angka F1 harus identik": seed tetap membuat hasil deterministik di satu mesin, tetapi mesin lain bisa punya
+BLAS/CPU berbeda sehingga penjumlahan float32 berbeda urutan. Di uji ulang di sandbox lain: 256 dari 280 run
+bit-identik, selisih terbesar F1 akhir 0.005, rata-rata per kondisi berbeda <0.0005, dan hasil dedup 280/280
+identik. Itu bukan bug. Tetapi p-value ANOVA di sekitar 0.05 ikut bergeser di digit ke-3 (bursty: 0.0484 -> 0.0489),
+jadi tulis angka dari mesin kalian di main.tex (analysis.py mencetak "CHECK of the p-values ..." untuk ini).
+compare_results.py menandai masalah sungguhan (selisih > 0.01, run hilang).
 
-## Run
-```
-# 1. smoke test on FAKE data (about 2-3 minutes). Results are meaningless, it only checks the code runs.
-python src/run_experiments.py --source synthetic --rounds 4 --n-seeds 2 --out results_smoke
-python src/analysis.py --out results_smoke
+## B. Eksperimen tambahan
+    python src/run_experiments.py --sweep gamma  # gamma {0.25,0.5,0.75,1.0}, non-IID alpha=0.1, dropout 40% (20 runs)
+    python src/run_experiments.py --sweep k      # K {10,20}, non-IID alpha=0.5, dropout 40% (K=5 diambil dari results/)
+    python src/analysis.py --sweep results_sweep_gamma
+    python src/analysis.py --sweep results_sweep_k
+Dua target kecepatan konvergensi sekarang dilaporkan berdampingan: `rounds` (val F1 >= 0.92, Config.target_f1) dan
+`rounds_t90` (val F1 >= 0.90, Config.target_f1_loose); juga n_reached / n_reached_t90 di summary.csv.
 
-# 2. real experiment (resumable: finished runs are skipped)
-python src/run_experiments.py --source uci --out results
-python src/analysis.py --out results
-```
-If `ucimlrepo` cannot download the data, download it from the UCI page and use `--source csv:<path>`
-(last column = label, -1 phishing / 1 legitimate). Check that mapping on the dataset page.
+## Analisis statistik (analysis.py)
+- Utama: ANOVA dua arah (dropout x distribusi) per model kegagalan. Keterbatasan: seed yang sama dipakai di semua sel
+  (observasi berpasangan, asumsi independensi dilanggar), varians tidak sama (Levene) dan residual tidak normal
+  (Shapiro), `rounds` tersensor. Diagnostik disimpan di anova_assumptions.csv.
+- Pengecekan berbasis rank/pasangan: Friedman (blok = seed; pooled: blok = distribusi x seed) untuk efek dropout dan
+  efek distribusi -> friedman_dropout_dist.csv; Wilcoxon berpasangan antar level dropout dengan koreksi Holm
+  -> wilcoxon_dropout_pairs.csv. Baca keduanya bersama: bila ANOVA dan Friedman berbeda kesimpulan, laporkan keduanya.
 
-## Do these BEFORE running the full experiment
-1. Run the centralized baseline once and look at its test F1. If it is already above about 0.99, dropout will
-   barely matter (ceiling effect). Discuss this honestly or change the setup.
-2. Set `target_f1` from the baseline and write down why. Fix `num_rounds` so most runs can reach the target.
-3. Choose `alpha`, learning rate, local epochs, and hidden sizes and write down the reason for each.
-
-## Facts to put in the report (implementation and deployment section)
-Python/Flower/NumPy versions, CPU/RAM of your machine, how long one run and the whole grid took, repo layout,
-the exact command to reproduce, the seeds, how dropout is simulated, how bytes are counted
-(model size x number of messages, float32), and `results/config.json` (saved automatically).
-
-## Known limits (state them in the report)
-- Dropout is simulated on the server by discarding updates, not by real crashes or network failures.
-- Everything runs on one machine (Flower simulation), so wall-clock time is not real network time.
-- The UCI data are hand-crafted website features (not raw URLs) and small (about 2,200 rows per client).
-- Rounds-to-target is censored when a run never reaches the target; the analysis caps it at `num_rounds + 1`.
-- Not included: Docker/multi-container deployment, database logging, any new fault-tolerance mechanism.
+Laporan: upload folder report/ ke Overleaf, compile main.tex.
+Demo crash manual: jalankan `python src/deploy.py local --min-round-seconds 1.5`, tekan Ctrl+C pada SATU client
+(terminal terpisah: lihat docstring src/deploy.py). Log JSON berisi `events` (connected/disconnected + nomor ronde) dan
+`received_ids` per ronde; ambil screenshot terminal.

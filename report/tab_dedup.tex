@@ -1,0 +1,39 @@
+\begin{table*}[t]
+\caption{Sensitivity analysis after removing duplicate rows}\label{tab:dedup}
+\centering\footnotesize
+\begin{tabular}{llllcccc}
+\hline
+Data & Dropout & Failure & Method & Test F1 & Rounds$^{\dagger}$ & Instability & Reached\\
+\hline
+Centralized & 0\% & none & central & $0.9366\pm0.0070$ & $3.0\pm0.8$ & 0.0043 & 10/10\\
+IID & 0\% & none & fedavg & $0.9250\pm0.0041$ & $12.8\pm3.9$ & 0.0029 & 10/10\\
+IID & 20\% & bursty & fedavg & $0.9248\pm0.0034$ & $12.8\pm3.9$ & 0.0032 & 10/10\\
+IID & 20\% & bursty & stale & $0.9252\pm0.0032$ & $12.8\pm3.8$ & 0.0029 & 10/10\\
+IID & 20\% & independent & fedavg & $0.9238\pm0.0048$ & $12.5\pm3.7$ & 0.0027 & 10/10\\
+IID & 20\% & independent & stale & $0.9237\pm0.0043$ & $12.0\pm4.0$ & 0.0027 & 10/10\\
+IID & 40\% & bursty & fedavg & $0.9235\pm0.0043$ & $13.8\pm3.7$ & 0.0036 & 10/10\\
+IID & 40\% & bursty & stale & $0.9244\pm0.0043$ & $13.5\pm3.9$ & 0.0032 & 10/10\\
+IID & 40\% & independent & fedavg & $0.9246\pm0.0047$ & $11.8\pm2.7$ & 0.0034 & 10/10\\
+IID & 40\% & independent & stale & $0.9254\pm0.0054$ & $11.8\pm3.2$ & 0.0026 & 10/10\\
+Non-IID 0.5 & 0\% & none & fedavg & $0.9255\pm0.0046$ & $13.2\pm9.6$ & 0.0022 & 9/10\\
+Non-IID 0.5 & 20\% & bursty & fedavg & $0.9102\pm0.0397$ & $14.5\pm8.1$ & 0.0076 & 9/10\\
+Non-IID 0.5 & 20\% & bursty & stale & $0.9094\pm0.0411$ & $14.1\pm7.9$ & 0.0044 & 9/10\\
+Non-IID 0.5 & 20\% & independent & fedavg & $0.9239\pm0.0124$ & $13.1\pm8.0$ & 0.0072 & 9/10\\
+Non-IID 0.5 & 20\% & independent & stale & $0.9233\pm0.0080$ & $12.4\pm7.7$ & 0.0034 & 10/10\\
+Non-IID 0.5 & 40\% & bursty & fedavg & $0.9027\pm0.0461$ & $14.5\pm9.4$ & 0.0079 & 9/10\\
+Non-IID 0.5 & 40\% & bursty & stale & $0.9045\pm0.0463$ & $16.6\pm11.0$ & 0.0061 & 8/10\\
+Non-IID 0.5 & 40\% & independent & fedavg & $0.9251\pm0.0055$ & $12.7\pm7.7$ & 0.0099 & 10/10\\
+Non-IID 0.5 & 40\% & independent & stale & $0.9242\pm0.0041$ & $11.8\pm7.2$ & 0.0062 & 10/10\\
+Non-IID 0.1 & 0\% & none & fedavg & $0.9132\pm0.0107$ & $24.5\pm8.9$ & 0.0024 & 7/10\\
+Non-IID 0.1 & 20\% & bursty & fedavg & $0.8857\pm0.0390$ & $26.1\pm8.8$ & 0.0323 & 3/10\\
+Non-IID 0.1 & 20\% & bursty & stale & $0.8961\pm0.0260$ & $25.9\pm9.1$ & 0.0222 & 3/10\\
+Non-IID 0.1 & 20\% & independent & fedavg & $0.9014\pm0.0218$ & $24.2\pm9.1$ & 0.0428 & 5/10\\
+Non-IID 0.1 & 20\% & independent & stale & $0.9096\pm0.0136$ & $23.8\pm8.8$ & 0.0123 & 6/10\\
+Non-IID 0.1 & 40\% & bursty & fedavg & $0.8315\pm0.1601$ & $25.9\pm8.5$ & 0.0435 & 4/10\\
+Non-IID 0.1 & 40\% & bursty & stale & $0.8123\pm0.1799$ & $25.5\pm8.9$ & 0.0333 & 4/10\\
+Non-IID 0.1 & 40\% & independent & fedavg & $0.8972\pm0.0228$ & $24.9\pm8.6$ & 0.0600 & 5/10\\
+Non-IID 0.1 & 40\% & independent & stale & $0.8944\pm0.0399$ & $24.0\pm9.3$ & 0.0241 & 5/10\\
+\hline
+\end{tabular}\\[2pt]
+{\footnotesize $^{\dagger}$First round with validation F1 $\geq 0.92$; runs that never reach it count as 31. Centralized rounds are epochs.}
+\end{table*}

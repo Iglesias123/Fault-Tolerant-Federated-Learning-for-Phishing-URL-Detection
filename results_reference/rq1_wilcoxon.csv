@@ -1,0 +1,4 @@
+comparison,mean_diff_f1,p,p_holm
+"centralized - fedavg(iid, 0%)",0.022901499156530412,0.001953125,0.005859375
+"centralized - fedavg(noniid, 0%)",0.024438513012306116,0.001953125,0.005859375
+"centralized - fedavg(noniid_severe, 0%)",0.03961050325758377,0.001953125,0.005859375

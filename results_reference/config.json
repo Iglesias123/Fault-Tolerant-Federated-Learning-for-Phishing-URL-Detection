@@ -1,0 +1,58 @@
+{
+  "num_clients": 5,
+  "dropout_rates": [
+    0.0,
+    0.2,
+    0.4
+  ],
+  "distributions": [
+    "iid",
+    "noniid",
+    "noniid_severe"
+  ],
+  "failure_models": [
+    "independent",
+    "bursty"
+  ],
+  "methods": [
+    "fedavg",
+    "stale"
+  ],
+  "seeds": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+  ],
+  "num_rounds": 30,
+  "local_epochs": 1,
+  "batch_size": 32,
+  "lr": 0.05,
+  "hidden": [
+    32,
+    16
+  ],
+  "alpha": 0.5,
+  "alpha_severe": 0.1,
+  "min_client_size": 50,
+  "burst_length": 5.0,
+  "gamma": 0.5,
+  "target_f1": 0.92,
+  "split_seed": 42,
+  "rows": 11055,
+  "phishing_ratio": 0.44305744007236547,
+  "train_val_test": [
+    7737,
+    1659,
+    1659
+  ],
+  "python": "3.12.3",
+  "numpy": "2.5.5",
+  "os": "Linux-6.18.44-fc-v1607-x86_64-with-glibc2.39"
+}

@@ -1,7 +1,6 @@
-flwr[simulation]>=1.20   # tested with 1.46.0 (new ServerApp/ClientApp API)
 numpy
 pandas
 scipy
 statsmodels
 matplotlib
-ucimlrepo               # only needed for --source uci
+# optional, only for flower_original/: flwr[simulation]==1.46.0
