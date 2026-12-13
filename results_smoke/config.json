@@ -1,0 +1,29 @@
+{
+  "num_clients": 5,
+  "dropout_rates": [
+    0.0,
+    0.2,
+    0.4
+  ],
+  "distributions": [
+    "iid",
+    "noniid"
+  ],
+  "seeds": [
+    0,
+    1
+  ],
+  "num_rounds": 4,
+  "local_epochs": 1,
+  "batch_size": 32,
+  "lr": 0.05,
+  "hidden": [
+    32,
+    16
+  ],
+  "target_f1": 0.9,
+  "alpha": 0.5,
+  "split_seed": 42,
+  "min_client_size": 50,
+  "source": "synthetic"
+}
