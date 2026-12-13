@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Phishing-FL Platform</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="top">
+    <div>
+      <h1>Phishing-FL Platform</h1>
+      <p class="sub">Federated learning for phishing-website detection, run as microservices</p>
+    </div>
+    <div id="health" class="pills" aria-label="Service health"></div>
+  </header>
+
+  <nav class="tabs" role="tablist">
+    <button role="tab" aria-selected="true" data-tab="train">Federated training</button>
+    <button role="tab" aria-selected="false" data-tab="check">Check a website</button>
+  </nav>
+
+  <main>
+    <!-- ============ TRAINING ============ -->
+    <section id="tab-train" class="tab">
+      <div class="grid2">
+        <form id="cfg" class="card" autocomplete="off">
+          <h2>Experiment</h2>
+          <label>Data distribution across clients
+            <select name="dist">
+              <option value="iid">IID (random split)</option>
+              <option value="noniid" selected>Non-IID, Dirichlet &alpha; = 0.5</option>
+              <option value="noniid_severe">Severe non-IID, &alpha; = 0.1</option>
+            </select>
+          </label>
+          <label>Client dropout rate <output id="rateOut">20%</output>
+            <input type="range" name="rate" min="0" max="0.6" step="0.05" value="0.2">
+          </label>
+          <div class="field">Failure model
+            <div class="seg" data-name="failure">
+              <button type="button" class="on" data-v="independent">Independent</button>
+              <button type="button" data-v="bursty">Bursty</button>
+            </div>
+          </div>
+          <div class="field">Aggregation
+            <div class="seg" data-name="method">
+              <button type="button" class="on" data-v="fedavg">FedAvg</button>
+              <button type="button" data-v="stale">Stale reuse</button>
+            </div>
+          </div>
+          <div class="row2">
+            <label>Rounds <input type="number" name="num_rounds" min="1" max="100" value="30"></label>
+            <label>Seed <input type="number" name="seed" min="0" max="9999" value="0"></label>
+          </div>
+          <details>
+            <summary>Timing</summary>
+            <div class="row2">
+              <label>Round deadline (s) <input type="number" name="deadline" min="0.2" max="10" step="0.1" value="1.5"></label>
+              <label>Min. round time (s) <input type="number" name="min_round_seconds" min="0" max="5" step="0.1" value="0.5"></label>
+            </div>
+            <p class="hint">A silent client costs the server the full deadline, exactly like a real timeout.</p>
+          </details>
+          <div class="actions">
+            <button id="start" type="submit" class="primary">Start training</button>
+            <button id="stop" type="button" hidden>Stop</button>
+          </div>
+          <p id="formMsg" class="hint" role="status"></p>
+        </form>
+
+        <div class="stack">
+          <div class="card">
+            <h2>FL clients <span id="clientCount" class="muted"></span></h2>
+            <div id="clients" class="clients"></div>
+            <p class="hint">Each client is its own container and holds one data shard. <b>Crash</b> kills that container; the runtime restarts it and it re-joins the running session.</p>
+          </div>
+          <div class="card">
+            <div class="cardhead">
+              <h2>Convergence</h2>
+              <div id="progress" class="muted"></div>
+            </div>
+            <svg id="chart" viewBox="0 0 640 250" role="img" aria-label="F1 score per round"></svg>
+            <div class="legend">
+              <span><i class="sw val"></i>Validation F1</span><span><i class="sw test"></i>Test F1</span><span><i class="sw tgt"></i>Target 0.92</span>
+            </div>
+          </div>
+          <div class="card">
+            <h2>Who took part in each round</h2>
+            <svg id="matrix" viewBox="0 0 640 130" role="img" aria-label="Client participation per round"></svg>
+            <div class="legend">
+              <span><i class="sq ok"></i>Updated</span><span><i class="sq fault"></i>Injected fault</span>
+              <span><i class="sq down"></i>Crashed / offline</span><span><i class="sq late"></i>Missed deadline</span>
+            </div>
+          </div>
+          <div id="result" class="card" hidden></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ CHECKER ============ -->
+    <section id="tab-check" class="tab" hidden>
+      <div class="card">
+        <h2>Check a website</h2>
+        <form id="urlForm" class="urlrow" autocomplete="off">
+          <input id="url" type="text" placeholder="https://example.com/login" maxlength="2048" aria-label="URL to check" required>
+          <button type="submit" class="primary">Analyse</button>
+        </form>
+        <div class="chips">Try:
+          <button type="button" class="chip" data-url="https://www.binus.ac.id/">a normal-looking URL</button>
+          <button type="button" class="chip" data-url="http://a.b.c.secure-bank-login.com:8081/verify">a suspicious-looking URL</button>
+        </div>
+        <p id="urlMsg" class="hint" role="status"></p>
+        <p class="hint">The URL is never fetched. Only text features are read from it; the page itself is not visited.</p>
+      </div>
+
+      <div id="verdictBox" hidden>
+        <div class="grid2 wide">
+          <div class="stack">
+            <div id="verdict" class="card"></div>
+            <div id="factors" class="card"></div>
+          </div>
+          <div class="stack">
+            <div id="derived" class="card"></div>
+            <form id="evidence" class="card" autocomplete="off"></form>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>Educational demo trained on the UCI Phishing Websites dataset (id 327). Not a security product.</footer>
+  <script src="app.js"></script>
+</body>
+</html>

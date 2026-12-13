@@ -1,0 +1,7 @@
+# Only needed to run WITHOUT Docker (scripts/run_local.py) and to run the tests.
+# Inside Docker every service has its own, smaller requirements file.
+numpy>=2.0,<3
+fastapi==0.168.0
+uvicorn==0.54.0
+httpx==0.29.0
+pytest>=8

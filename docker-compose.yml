@@ -1,0 +1,208 @@
+# Phishing-FL Platform: one command starts every microservice.
+#   cp .env.example .env      (optional)
+#   docker compose up --build
+#   open http://localhost:8080
+name: phishing-fl
+
+x-base: &base
+  restart: unless-stopped            # a crashed container (e.g. the "Crash" button) comes back by itself
+  security_opt: ["no-new-privileges:true"]
+  cap_drop: [ALL]
+  logging:
+    driver: json-file
+    options: {max-size: "5m", max-file: "3"}
+
+x-client-env: &client-env
+  COORDINATOR_HOST: coordinator
+  COORDINATOR_PORT: "5000"
+  NUM_CLIENTS: "5"
+  HEALTH_PORT: "8000"
+  INTERNAL_TOKEN: ${INTERNAL_TOKEN:-dev-token}
+
+services:
+  # ---- edge ---------------------------------------------------------------------------------
+  gateway:                           # API gateway + static web app: the ONLY published port
+    <<: *base
+    build: {context: ., dockerfile: services/gateway/Dockerfile}
+    image: phishing-fl/gateway
+    ports: ["${GATEWAY_PORT:-8080}:8000"]
+    environment:
+      COORDINATOR_URL: http://coordinator:8000
+      INFERENCE_URL: http://inference:8000
+      FEATURES_URL: http://features:8000
+    depends_on:
+      coordinator: {condition: service_healthy}
+      inference: {condition: service_healthy}
+      features: {condition: service_healthy}
+    deploy:
+      resources:
+        limits: {cpus: "0.50", memory: 128M}
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:8000/healthz', timeout=2)"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+      start_period: 10s
+
+  # ---- backend services ---------------------------------------------------------------------
+  coordinator:                       # FL server + control API (stateful: keep exactly 1 replica)
+    <<: *base
+    build: {context: ., dockerfile: services/coordinator/Dockerfile}
+    image: phishing-fl/coordinator
+    environment:
+      NUM_CLIENTS: "5"
+      FL_PORT: "5000"
+      INFERENCE_URL: http://inference:8000
+      FEATURES_URL: http://features:8000
+      CLIENT_URL_TEMPLATE: http://fl-client-{id}:8000
+      INTERNAL_TOKEN: ${INTERNAL_TOKEN:-dev-token}
+      ROUND_DEADLINE: "1.5"
+      MIN_ROUND_SECONDS: "0.5"
+    volumes:
+      - coordinator-data:/data      # session history survives restarts
+    deploy:
+      resources:
+        limits: {cpus: "1.00", memory: 512M}
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:8000/readyz', timeout=2)"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+      start_period: 10s
+
+  inference:                         # model store + prediction (stateless: can be scaled)
+    <<: *base
+    build: {context: ., dockerfile: services/inference/Dockerfile}
+    image: phishing-fl/inference
+    environment:
+      INTERNAL_TOKEN: ${INTERNAL_TOKEN:-dev-token}
+    volumes:
+      - model-store:/data            # the published global model; shared by all replicas
+    deploy:
+      resources:
+        limits: {cpus: "0.50", memory: 256M}
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:8000/readyz', timeout=2)"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+      start_period: 10s
+
+  features:                          # URL -> feature vector (stateless: can be scaled)
+    <<: *base
+    build: {context: ., dockerfile: services/features/Dockerfile}
+    image: phishing-fl/features
+    deploy:
+      resources:
+        limits: {cpus: "0.25", memory: 128M}
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:8000/readyz', timeout=2)"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+      start_period: 10s
+
+  # ---- federated clients: same image, one data shard each ------------------------------------
+  fl-client-0:
+    <<: *base
+    build: {context: ., dockerfile: services/fl-client/Dockerfile}
+    image: phishing-fl/fl-client
+    container_name: fl-client-0
+    environment:
+      <<: *client-env
+      CLIENT_ID: "0"
+    depends_on:
+      - coordinator
+    deploy:
+      resources:
+        limits: {cpus: "0.50", memory: 256M}
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:8000/healthz', timeout=2)"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+      start_period: 10s
+
+  fl-client-1:
+    <<: *base
+    build: {context: ., dockerfile: services/fl-client/Dockerfile}
+    image: phishing-fl/fl-client
+    container_name: fl-client-1
+    environment:
+      <<: *client-env
+      CLIENT_ID: "1"
+    depends_on:
+      - coordinator
+    deploy:
+      resources:
+        limits: {cpus: "0.50", memory: 256M}
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:8000/healthz', timeout=2)"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+      start_period: 10s
+
+  fl-client-2:
+    <<: *base
+    build: {context: ., dockerfile: services/fl-client/Dockerfile}
+    image: phishing-fl/fl-client
+    container_name: fl-client-2
+    environment:
+      <<: *client-env
+      CLIENT_ID: "2"
+    depends_on:
+      - coordinator
+    deploy:
+      resources:
+        limits: {cpus: "0.50", memory: 256M}
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:8000/healthz', timeout=2)"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+      start_period: 10s
+
+  fl-client-3:
+    <<: *base
+    build: {context: ., dockerfile: services/fl-client/Dockerfile}
+    image: phishing-fl/fl-client
+    container_name: fl-client-3
+    environment:
+      <<: *client-env
+      CLIENT_ID: "3"
+    depends_on:
+      - coordinator
+    deploy:
+      resources:
+        limits: {cpus: "0.50", memory: 256M}
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:8000/healthz', timeout=2)"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+      start_period: 10s
+
+  fl-client-4:
+    <<: *base
+    build: {context: ., dockerfile: services/fl-client/Dockerfile}
+    image: phishing-fl/fl-client
+    container_name: fl-client-4
+    environment:
+      <<: *client-env
+      CLIENT_ID: "4"
+    depends_on:
+      - coordinator
+    deploy:
+      resources:
+        limits: {cpus: "0.50", memory: 256M}
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:8000/healthz', timeout=2)"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+      start_period: 10s
+
+volumes:
+  coordinator-data:
+  model-store:
